@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Contatos WhatsApp</title>
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#e9f1ea; --surface:#ffffff; --surface-alt:#f2f7f2;
+    --text:#12211a; --dim:#5b6f63; --border:#d3e0d5;
+    --accent:#00a651; --on-accent:#ffffff;
+    --yellow:#ffc400; --on-yellow:#3a2c00;
+    --red:#d92d20; --red-bg:#fdeceb;
+    --green-dot:#00c853; --yellow-dot:#ffc400; --red-dot:#ff3b30;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#08111f; --surface:#121e33; --surface-alt:#0d1830;
+      --text:#e8eef7; --dim:#8fa3bf; --border:#22365a;
+      --accent:#00e676; --on-accent:#04150b;
+      --yellow:#ffc400; --on-yellow:#2b2000;
+      --red:#ff5252; --red-bg:#33141c;
+      --green-dot:#00e676; --yellow-dot:#ffc400; --red-dot:#ff5252;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0;padding:0}
+  button:disabled{cursor:default}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  svg{display:block;flex-shrink:0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tabular{font-variant-numeric:tabular-nums}
+
+  main{width:100%;max-width:768px;margin:0 auto;padding:12px 8px 128px}
+  @media (min-width:640px){ main{padding-left:16px;padding-right:16px} }
+
+  /* ===== Contadores e progresso ===== */
+  .counters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .counter{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 4px;text-align:center;min-width:0}
+  .counter b{display:block;font-size:20px;font-weight:800;line-height:1.3}
+  .counter span{display:block;font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .counter.accent b{color:var(--accent)}
+  .counter.danger.has b{color:var(--red)}
+  .progress{height:10px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:10px}
+  .progress>i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .5s ease}
+  .progress.yellow>i{background:var(--yellow)}
+  .progress-text{margin:4px 0 0;font-size:14px;color:var(--dim)}
+
+  /* ===== Aviso ===== */
+  .notice{display:flex;align-items:flex-start;gap:8px;margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;font-size:14px}
+  .notice[hidden]{display:none}
+  .notice p{flex:1;margin:0;line-height:1.45}
+  .notice button{flex-shrink:0;border-radius:99px;padding:4px;color:var(--dim)}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+  h2{font-size:16px;margin:0}
+  .section-title{font-size:18px;font-weight:700}
+  .section-desc{font-size:14px;color:var(--dim);margin:0}
+
+  /* ===== Meta do dia ===== */
+  .goal{margin-top:16px;padding:12px 16px}
+  .goal-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .goal h2{display:flex;align-items:center;gap:8px;font-weight:700}
+  .goal h2 svg{color:var(--accent)}
+  .goal-status{margin:0;font-size:14px;color:var(--dim)}
+  .goal-status b{font-size:16px;color:var(--text)}
+  .goal-spacer{flex:1}
+  .goal-controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+  .goal-controls label{font-size:14px;font-weight:600}
+  .goal-controls input{width:80px;border:1px solid var(--border);background:var(--surface-alt);border-radius:99px;padding:6px 12px;text-align:center;font-weight:700}
+  .btn-accent{background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:99px;padding:6px 16px;min-height:36px}
+  .btn-accent:disabled{opacity:.4}
+  .goal .progress{margin-top:8px}
+  .goal-note{margin:6px 0 0;font-size:12px;color:var(--dim);line-height:1.45}
+  .error{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--red)}
+
+  /* ===== Suas listas ===== */
+  .lists{margin-top:20px}
+  .lists-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .lists-bar:empty{margin-top:0}
+  .list-chip{display:flex;align-items:center;gap:8px;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:8px 16px 8px 12px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06);min-height:40px}
+  .list-chip:active{transform:scale(.98)}
+  .list-chip svg{color:var(--accent)}
+  .list-chip .chip-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list-chip .badge{background:var(--surface-alt);color:var(--dim);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700}
+  .list-chip .badge.dup{background:var(--red-bg);color:var(--red)}
+  .new-list{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:10px;background:var(--surface);border:2px dashed var(--accent);border-radius:var(--radius);padding:12px;font-size:18px;font-weight:700;color:var(--accent)}
+  .new-list:active{transform:scale(.99)}
+  .new-list .plus{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:99px;background:var(--accent);color:var(--on-accent)}
+
+  /* ===== Mensagem do WhatsApp (recolhida) ===== */
+  .message{margin-top:16px;overflow:hidden}
+  .message-head{display:flex;align-items:center;gap:8px;width:100%;padding:12px 16px;text-align:left;font-weight:700;min-height:48px}
+  .message-head>svg:first-child{color:var(--accent)}
+  .message-head .grow{flex:1;min-width:0}
+  .message-head .chev{color:var(--dim);transition:transform .2s ease}
+  .message-head[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .message-body{border-top:1px solid var(--border);padding:12px 16px}
+  .message-body[hidden]{display:none}
+  .message-preview{background:var(--surface-alt);border-radius:12px;padding:8px 12px;white-space:pre-wrap;margin:0;line-height:1.5;overflow-wrap:anywhere}
+  .btn-outline{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:99px;padding:8px 16px;font-weight:600;min-height:40px;background:var(--surface)}
+  .message-body .btn-outline{margin-top:12px}
+  .message-body label{font-size:14px;font-weight:600;display:block}
+  .message-body textarea{width:100%;margin-top:8px;border:1px solid var(--border);background:var(--surface-alt);border-radius:12px;padding:8px 12px;resize:vertical;line-height:1.5}
+  .message-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .message-actions .btn-accent{padding:8px 20px;min-height:40px}
+  .message-actions .btn-outline{margin-top:0}
+  .btn-ghost{border-radius:99px;padding:8px 16px;font-weight:600;color:var(--dim);min-height:40px}
+
+  /* ===== Backup: Exportar e Importar do mesmo tamanho, lado a lado ===== */
+  .backup{margin-top:16px;padding:12px 16px}
+  .backup-grid{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:8px}
+  .backup-grid h2{font-weight:700;padding-right:4px}
+  .backup-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;height:44px;min-height:44px;margin:0;padding:6px 8px;
+    border-radius:99px;font-weight:700;font-size:13.5px;line-height:1.15;text-align:center;
+  }
+  .backup-btn.export{border:1px solid var(--accent);color:var(--accent);background:var(--surface)}
+  .backup-btn.import{border:1px solid var(--border);color:var(--text);background:var(--surface)}
+  .backup-btn:active{transform:scale(.98)}
+  .backup-note{margin:6px 0 0;font-size:12px;color:var(--dim);line-height:1.45}
+  @media (max-width:560px){
+    .backup-grid{grid-template-columns:1fr 1fr}
+    .backup-grid h2{grid-column:1/-1;padding-right:0}
+  }
+
+  /* ===== Busca e filtros ===== */
+  .search-wrap{position:relative;margin-top:20px}
+  .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+  .search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:10px 16px 10px 40px;font-size:16px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .filter-chip{border:1px solid var(--border);background:var(--surface);color:var(--dim);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;min-height:36px}
+  .filter-chip.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .filter-chip .count{margin-left:6px;opacity:.8}
+
+  /* ===== Contatos: linhas finas ===== */
+  .contacts{margin-top:16px}
+  .contacts-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+  .contacts-head .total{color:var(--dim)}
+  .legend{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);margin:0}
+  .legend span{display:flex;align-items:center;gap:4px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:99px;border:2px solid}
+  .contacts-note{margin:2px 0 0;font-size:12px;color:var(--dim)}
+  .empty-card{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px 16px;text-align:center}
+  .empty-card svg{margin:0 auto;color:var(--dim)}
+  .empty-card .empty-title{margin:12px 0 0;font-weight:600}
+  .empty-card .empty-desc{margin:4px 0 0;font-size:14px;color:var(--dim);line-height:1.5}
+  .empty-filter{margin:12px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px 16px;text-align:center;color:var(--dim)}
+  .rows{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;scroll-margin-top:96px}
+  .row.dup{border-color:var(--red);background:var(--red-bg)}
+  .row.highlight{box-shadow:0 0 0 2px var(--accent);animation:contact-highlight .8s ease-out 3}
+  @keyframes contact-highlight{0%{box-shadow:0 0 0 2px var(--accent),0 0 0 2px rgba(0,166,81,.55)}100%{box-shadow:0 0 0 2px var(--accent),0 0 0 14px rgba(0,166,81,0)}}
+  .row .index{width:24px;flex-shrink:0;text-align:center;font-size:13px;font-weight:800;color:var(--dim)}
+  .row.dup .index{color:var(--red)}
+  .row .who{flex:1;min-width:0}
+  .row .name{margin:0;font-size:13px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row.dup .name{color:var(--red)}
+  .row .detail{margin:0;font-size:11px;line-height:1.25;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row.dup .detail{color:var(--red);font-weight:600}
+  .wa{display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;width:72px;height:36px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;text-decoration:none}
+  .wa:active{transform:scale(.98)}
+  .wa.sent{width:66px;background:var(--yellow);color:var(--on-yellow)}
+  .wa-wrap{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .unmark{display:flex;align-items:center;justify-content:center;width:24px;height:32px;border-radius:99px;color:var(--dim);flex-shrink:0}
+  .wa-blocked{display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;width:72px;height:36px;border-radius:99px;border:2px solid var(--red);color:var(--red);font-size:11px;font-weight:700;opacity:.7;cursor:not-allowed}
+  .dots{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .dot{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:99px;border:2.5px solid;background:transparent;transition:transform .1s ease}
+  .dot:active{transform:scale(.95)}
+  .dot:disabled{cursor:not-allowed;opacity:.3}
+  .dot.green{border-color:var(--green-dot)} .dot.yellow{border-color:var(--yellow-dot)} .dot.red{border-color:var(--red-dot)}
+  .dot.on.green{background:var(--green-dot)} .dot.on.yellow{background:var(--yellow-dot)} .dot.on.red{background:var(--red-dot)}
+  .dot .check{color:#fff} .dot.yellow .check{color:var(--on-yellow)}
+  .dot.yellow.on:not(:disabled){animation:blink-yellow .9s ease-in-out infinite}
+  @keyframes blink-yellow{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,196,0,.55)}50%{opacity:.35;box-shadow:0 0 0 7px rgba(255,196,0,0)}}
+  .remove{display:flex;align-items:center;justify-content:center;width:24px;height:32px;border-radius:99px;color:var(--dim);flex-shrink:0}
+  @media (max-width:400px){
+    .row{gap:3px;padding:6px 4px}
+    .row .index{width:20px}
+    .wa{width:72px} .wa.sent{width:66px} .wa-blocked{width:72px}
+    .dot{width:24px;height:24px}
+    .unmark,.remove{width:22px}
+  }
+  .more{margin-top:12px;text-align:center}
+  .more p{margin:0;font-size:14px;color:var(--dim)}
+  .more-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+  .more-btns .btn-accent{padding:10px 20px;min-height:44px}
+  .more-btns .btn-outline{padding:10px 20px;min-height:44px}
+
+  /* ===== Botão fixo: Próximo não enviado ===== */
+  .next-wrap{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+  .next-wrap[hidden]{display:none}
+  @media (min-width:640px){ .next-wrap{padding-left:16px;padding-right:16px} }
+  .next-inner{width:100%;max-width:768px;margin:0 auto}
+  .next-btn{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:99px;padding:14px 16px;font-size:16px;font-weight:800;background:var(--accent);color:var(--on-accent);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+  .next-btn:active{transform:scale(.99)}
+  .next-btn.done{background:var(--yellow);color:var(--on-yellow)}
+  .next-btn .left-badge{background:rgba(0,0,0,.2);border-radius:99px;padding:2px 10px;font-size:14px}
+
+  /* ===== Card da lista e confirmação ===== */
+  .modal-back{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+  .modal-back[hidden]{display:none}
+  .sheet{width:100%;max-width:576px;max-height:92dvh;overflow-y:auto;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (min-width:640px){
+    .modal-back{align-items:center;padding:16px}
+    .sheet{border-radius:24px}
+  }
+  .sheet-head{display:flex;align-items:center;gap:8px}
+  .sheet-head h2{flex:1;font-size:20px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .sheet-head button{border-radius:99px;padding:8px;color:var(--dim)}
+  .sheet label{display:block;margin-top:16px;font-size:14px;font-weight:600}
+  .sheet .field-desc{margin:0;font-size:14px;color:var(--dim);line-height:1.45}
+  .sheet input[type="text"]{width:100%;margin-top:4px;border:1px solid var(--border);background:var(--surface-alt);border-radius:12px;padding:10px 12px;font-weight:600}
+  .sheet textarea{width:100%;margin-top:8px;border:1px solid var(--border);background:var(--surface-alt);border-radius:12px;padding:10px 12px;resize:vertical;line-height:1.5}
+  .sheet .line-count{margin:4px 0 0;font-size:14px;color:var(--dim)}
+  .sheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+  .sheet-actions .spacer{flex:1}
+  .btn-danger-outline{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--red);color:var(--red);border-radius:99px;padding:10px 16px;font-weight:700;min-height:44px;background:var(--surface)}
+  .sheet-actions .btn-ghost{min-height:44px}
+  .sheet-actions .btn-accent{padding:10px 24px;min-height:44px}
+
+  .confirm-back{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+  .confirm-back[hidden]{display:none}
+  .confirm{width:100%;max-width:384px;background:var(--surface);color:var(--text);border-radius:24px;padding:20px}
+  .confirm-head{display:flex;align-items:flex-start;gap:12px}
+  .confirm-icon{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex-shrink:0;border-radius:99px;background:var(--red-bg);color:var(--red)}
+  .confirm h2{font-size:18px;font-weight:700}
+  .confirm p{margin:4px 0 0;font-size:14px;color:var(--dim);line-height:1.5;overflow-wrap:anywhere}
+  .confirm-actions{display:flex;gap:8px;margin-top:20px}
+  .confirm-actions button{flex:1;border-radius:99px;padding:10px 12px;font-weight:700;min-height:44px}
+  .confirm-cancel{border:1px solid var(--border);background:var(--surface)}
+  .confirm-ok{background:var(--red);color:#fff}
+
+  @media (prefers-reduced-motion:reduce){
+    .dot.yellow.on:not(:disabled){animation-duration:2.4s}
+    .row.highlight{animation:none}
+    .progress>i{transition:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <!-- Contadores e progresso -->
+  <section aria-label="Resumo dos contatos">
+    <div class="counters">
+      <div class="counter"><b class="tabular" id="statTotal">0</b><span>Total</span></div>
+      <div class="counter accent"><b class="tabular" id="statSent">0</b><span>Enviados</span></div>
+      <div class="counter"><b class="tabular" id="statMissing">0</b><span>Faltam</span></div>
+      <div class="counter danger" id="statDupBox"><b class="tabular" id="statDup">0</b><span>Repetidos</span></div>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progresso de mensagens enviadas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressWrap">
+      <i id="progressBar"></i>
+    </div>
+    <p class="progress-text" id="progressText">Nenhum contato ainda. Toque no + para criar a primeira lista.</p>
+  </section>
+
+  <div class="notice" id="notice" role="status" hidden>
+    <p id="noticeText"></p>
+    <button type="button" id="noticeClose" aria-label="Fechar aviso"></button>
+  </div>
+
+  <!-- Meta do dia -->
+  <section class="card goal" aria-label="Meta do dia">
+    <div class="goal-row">
+      <h2 id="goalTitle">Meta do dia</h2>
+      <p class="goal-status tabular" id="goalStatus"></p>
+      <span class="goal-spacer"></span>
+      <div class="goal-controls">
+        <label for="goalInput">Meta:</label>
+        <input id="goalInput" type="number" min="1" max="1000" step="1" inputmode="numeric" aria-label="Meta de mensagens por dia">
+        <button type="button" class="btn-accent" id="goalSave" disabled>Salvar</button>
+      </div>
+    </div>
+    <div class="progress yellow" role="progressbar" aria-label="Progresso da meta do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgressWrap">
+      <i id="goalProgressBar"></i>
+    </div>
+    <p class="error" id="goalError" role="alert" hidden></p>
+    <p class="goal-note">Para você anunciar um tanto por dia sem se perder: o contador zera amanhã, mas quem já recebeu continua marcado em amarelo.</p>
+  </section>
+
+  <!-- Suas listas -->
+  <section class="lists" aria-label="Suas listas de contatos">
+    <h2 class="section-title">Suas listas</h2>
+    <p class="section-desc">Toque numa lista para colar ou editar os contatos dela.</p>
+    <div class="lists-bar" id="listsBar"></div>
+    <button type="button" class="new-list" id="newListBtn" aria-label="Adicionar nova lista de contatos">
+      <span class="plus" id="newListPlus" aria-hidden="true"></span>
+      Nova lista
+    </button>
+  </section>
+
+  <!-- Mensagem do WhatsApp, recolhida -->
+  <section class="card message" aria-label="Mensagem do WhatsApp">
+    <button type="button" class="message-head" id="messageHead" aria-expanded="false">
+      <span id="messageIcon" aria-hidden="true"></span>
+      <span class="grow">Mensagem do WhatsApp</span>
+      <span class="chev" id="messageChev" aria-hidden="true"></span>
+    </button>
+    <div class="message-body" id="messageBody" hidden></div>
+  </section>
+
+  <!-- Backup -->
+  <section class="card backup" aria-label="Backup e restauração">
+    <div class="backup-grid">
+      <h2>Backup</h2>
+      <button type="button" class="backup-btn export" id="exportBtn"></button>
+      <button type="button" class="backup-btn import" id="importBtn"></button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" aria-label="Escolher arquivo de backup para importar" hidden>
+    <p class="backup-note">Guarde o arquivo exportado: se trocar de celular ou apagar sem querer, você importa e volta tudo — listas, quem já recebeu e os seletores coloridos.</p>
+  </section>
+
+  <!-- Busca e filtros -->
+  <section aria-label="Buscar e filtrar contatos">
+    <div class="search-wrap">
+      <span id="searchIcon" aria-hidden="true"></span>
+      <input type="search" id="searchInput" placeholder="Buscar por nome ou número…" aria-label="Buscar por nome ou número">
+    </div>
+    <div class="filters" id="filters">
+      <button type="button" class="filter-chip active" data-filter="todos" aria-pressed="true">Todos<span class="count tabular" data-count="todos">0</span></button>
+      <button type="button" class="filter-chip" data-filter="nao-enviados" aria-pressed="false">Não enviados<span class="count tabular" data-count="nao-enviados">0</span></button>
+      <button type="button" class="filter-chip" data-filter="enviados" aria-pressed="false">Enviados<span class="count tabular" data-count="enviados">0</span></button>
+      <button type="button" class="filter-chip" data-filter="amarelo" aria-pressed="false">Amarelo piscando<span class="count tabular" data-count="amarelo">0</span></button>
+      <button type="button" class="filter-chip" data-filter="repetidos" aria-pressed="false">Repetidos<span class="count tabular" data-count="repetidos">0</span></button>
+    </div>
+  </section>
+
+  <!-- Contatos numerados, em linhas finas -->
+  <section class="contacts" aria-label="Todos os contatos">
+    <div class="contacts-head">
+      <h2 class="section-title">Contatos <span class="total tabular" id="contactsTotal">(0)</span></h2>
+      <p class="legend" id="legend" hidden>
+        <span><i style="border-color:var(--green-dot)"></i>verde</span>
+        <span><i style="border-color:var(--yellow-dot)"></i>amarelo pisca</span>
+        <span><i style="border-color:var(--red-dot)"></i>vermelho</span>
+      </p>
+    </div>
+    <p class="contacts-note" id="contactsNote" hidden>Linha fina para caber até mil contatos. O botão fixo aqui embaixo leva direto ao próximo que ainda não recebeu.</p>
+    <div id="contactsArea"></div>
+  </section>
+</main>
+
+<!-- Botão fixo: Próximo não enviado -->
+<div class="next-wrap" id="nextWrap" hidden>
+  <div class="next-inner">
+    <button type="button" class="next-btn" id="nextBtn"></button>
+  </div>
+</div>
+
+<!-- Card da lista -->
+<div class="modal-back" id="editorBack" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editorHeading">
+    <div class="sheet-head">
+      <h2 id="editorHeading">Nova lista de contatos</h2>
+      <button type="button" id="editorClose" aria-label="Fechar card da lista"></button>
+    </div>
+    <label for="editorTitle">Nome da lista</label>
+    <input type="text" id="editorTitle" maxlength="60">
+    <label for="editorText">Contatos da lista</label>
+    <p class="field-desc">Cole um contato por linha: só o número ou nome + número, em qualquer formato. Exemplo: João - (62) 99999-9999</p>
+    <textarea id="editorText" rows="10" placeholder="(62) 99999-9999&#10;Maria - 62 98888-7777&#10;+55 62 97777-6666"></textarea>
+    <p class="line-count tabular" id="editorLineCount"></p>
+    <p class="error" id="editorError" role="alert" hidden></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-danger-outline" id="editorDelete"></button>
+      <span class="spacer"></span>
+      <button type="button" class="btn-ghost" id="editorCancel">Cancelar</button>
+      <button type="button" class="btn-accent" id="editorSave">Salvar lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmação -->
+<div class="confirm-back" id="confirmBack" hidden>
+  <div class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-head">
+      <span class="confirm-icon" id="confirmIcon" aria-hidden="true"></span>
+      <div>
+        <h2 id="confirmTitle"></h2>
+        <p id="confirmBody"></p>
+      </div>
+    </div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="confirmCancel">Voltar</button>
+      <button type="button" class="confirm-ok" id="confirmOk"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEFAULT_MESSAGE = "Opa, tudo bem?\nFaça parte do mesmo grupo que você de motoboy\nOlha esse vídeo aí abaixo e me diga o que achou\n👇👇👇👇";
+  var DEFAULT_GOAL = 30;
+  var PAGE_SIZE = 100; /* quantos contatos aparecem de uma vez */
+  var STORAGE_KEY = "contatos-whatsapp-v1";
+
+  /* ---------- ícones ---------- */
+  var ICONS = {
+    target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+    message:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    chevron:'<path d="m6 9 6 6 6-6"/>',
+    pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+    download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    arrowDown:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+    alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
+  };
+  function icon(name, size, stroke){
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (stroke || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    statTotal:$("statTotal"), statSent:$("statSent"), statMissing:$("statMissing"),
+    statDup:$("statDup"), statDupBox:$("statDupBox"),
+    progressWrap:$("progressWrap"), progressBar:$("progressBar"), progressText:$("progressText"),
+    notice:$("notice"), noticeText:$("noticeText"), noticeClose:$("noticeClose"),
+    goalStatus:$("goalStatus"), goalInput:$("goalInput"), goalSave:$("goalSave"),
+    goalProgressWrap:$("goalProgressWrap"), goalProgressBar:$("goalProgressBar"), goalError:$("goalError"),
+    listsBar:$("listsBar"), newListBtn:$("newListBtn"),
+    messageHead:$("messageHead"), messageBody:$("messageBody"),
+    exportBtn:$("exportBtn"), importBtn:$("importBtn"), importFile:$("importFile"),
+    searchInput:$("searchInput"), filters:$("filters"),
+    contactsTotal:$("contactsTotal"), legend:$("legend"), contactsNote:$("contactsNote"),
+    contactsArea:$("contactsArea"), nextWrap:$("nextWrap"), nextBtn:$("nextBtn"),
+    editorBack:$("editorBack"), editorHeading:$("editorHeading"), editorClose:$("editorClose"),
+    editorTitle:$("editorTitle"), editorText:$("editorText"), editorLineCount:$("editorLineCount"),
+    editorError:$("editorError"), editorDelete:$("editorDelete"),
+    editorCancel:$("editorCancel"), editorSave:$("editorSave"),
+    confirmBack:$("confirmBack"), confirmTitle:$("confirmTitle"), confirmBody:$("confirmBody"),
+    confirmCancel:$("confirmCancel"), confirmOk:$("confirmOk")
+  };
+
+  /* ícones fixos da tela */
+  $("goalTitle").innerHTML = icon("target", 20) + "Meta do dia";
+  $("newListPlus").innerHTML = icon("plus", 24, 3);
+  $("messageIcon").innerHTML = icon("message", 20);
+  $("messageChev").innerHTML = icon("chevron", 20);
+  $("searchIcon").innerHTML = icon("search", 20);
+  els.noticeClose.innerHTML = icon("x", 18);
+  els.editorClose.innerHTML = icon("x", 22);
+  $("confirmIcon").innerHTML = icon("alert", 20);
+  els.exportBtn.innerHTML = icon("download", 17) + "Exportar backup";
+  els.importBtn.innerHTML = icon("upload", 17) + "Importar backup";
+  els.editorDelete.innerHTML = icon("trash", 17) + "Excluir lista";
+
+  /* ---------- telefones: mesma leitura do sistema de cima ---------- */
+  function formatPhone(digits){
+    if (digits.indexOf("55") === 0 && (digits.length === 12 || digits.length === 13)){
+      var ddd = digits.slice(2, 4), sub = digits.slice(4);
+      var cut = sub.length === 9 ? 5 : 4;
+      return "(" + ddd + ") " + sub.slice(0, cut) + "-" + sub.slice(cut);
+    }
+    return "+" + digits;
+  }
+  /* Normaliza para dígitos com código do país (Brasil = 55). null se inválido. */
+  function normalizePhone(raw){
+    var digits = String(raw == null ? "" : raw).replace(/\D/g, "");
+    if (digits.indexOf("00") === 0) digits = digits.slice(2);
+    if (digits.length === 10 || digits.length === 11) digits = "55" + digits;
+    if (digits.length < 10 || digits.length > 15) return null;
+    if (digits.indexOf("55") === 0){
+      if (digits.length !== 12 && digits.length !== 13) return null;
+      var ddd = digits.slice(2, 4);
+      if (ddd.charAt(0) === "0") return null;
+      var sub = digits.slice(4);
+      if (sub.length === 9 && sub.charAt(0) !== "9") return null;
+      /* celular antigo sem o 9: completa para abrir no WhatsApp */
+      if (sub.length === 8 && /^[6-9]/.test(sub)){ sub = "9" + sub; digits = "55" + ddd + sub; }
+      /* chave de repetido ignora o 9: (62) 9999-9999 = (62) 99999-9999 */
+      var canonicalSub = sub.length === 9 ? sub.slice(1) : sub;
+      return { name:null, phoneDisplay:formatPhone(digits), phoneDigits:digits, dedupeKey:"55" + ddd + canonicalSub };
+    }
+    return { name:null, phoneDisplay:formatPhone(digits), phoneDigits:digits, dedupeKey:digits };
+  }
+  /* Um contato por linha (ou separado por ";"): só o número ou nome + número. */
+  function parseContacts(rawText){
+    var contacts = [], ignored = 0;
+    var segments = [];
+    String(rawText || "").split(/\r?\n/).forEach(function(line){
+      line.split(";").forEach(function(part){
+        var s = part.trim();
+        if (s) segments.push(s);
+      });
+    });
+    segments.forEach(function(segment){
+      var candidates = segment.match(/\+?\d[\d\s().-]{7,}\d/g) || [];
+      var best = null, bestRaw = "";
+      candidates.forEach(function(candidate){
+        var parsed = normalizePhone(candidate);
+        if (parsed && candidate.replace(/\D/g, "").length > bestRaw.replace(/\D/g, "").length){
+          best = parsed; bestRaw = candidate;
+        }
+      });
+      if (!best){ ignored += 1; return; }
+      var namePart = segment.replace(bestRaw, " ")
+        .replace(/^[\s\-–—:|,.()]+|[\s\-–—:|,.()]+$/g, "")
+        .replace(/\s+/g, " ").trim();
+      var name = namePart && /[A-Za-zÀ-ÿ]/.test(namePart) ? namePart.slice(0, 80) : null;
+      contacts.push({ name:name, phoneDisplay:best.phoneDisplay, phoneDigits:best.phoneDigits, dedupeKey:best.dedupeKey });
+    });
+    return { contacts:contacts, ignored:ignored };
+  }
+  function toRawText(rows){
+    return rows.map(function(r){ return r.name ? r.name + " - " + r.phoneDisplay : r.phoneDisplay; }).join("\n");
+  }
+
+  /* ---------- estado, salvo no navegador ---------- */
+  function emptyState(){
+    return { message:DEFAULT_MESSAGE, dailyGoal:DEFAULT_GOAL, lists:[], contacts:[], nextListId:1, nextContactId:1 };
+  }
+  function validStatus(s){ return s === "green" || s === "yellow" || s === "red" ? s : null; }
+  function validGoal(g){
+    g = parseInt(g, 10);
+    return g >= 1 && g <= 1000 ? g : DEFAULT_GOAL;
+  }
+  function normalizeState(data){
+    var state = emptyState();
+    if (!data || typeof data !== "object") return state;
+    if (typeof data.message === "string" && data.message.trim()) state.message = data.message.slice(0, 2000);
+    state.dailyGoal = validGoal(data.dailyGoal != null ? data.dailyGoal : data.goal);
+    var lists = Array.isArray(data.lists) ? data.lists : [];
+    var flatContacts = Array.isArray(data.contacts) ? data.contacts : null;
+    lists.forEach(function(rawList, li){
+      if (!rawList || typeof rawList !== "object") return;
+      var title = String(rawList.title || rawList.name || ("Lista " + (li + 1))).trim().slice(0, 60) || ("Lista " + (li + 1));
+      var list = { id:state.nextListId++, title:title, rawText:"" };
+      state.lists.push(list);
+      var rows = [];
+      if (Array.isArray(rawList.contacts)){
+        rows = rawList.contacts;
+      } else if (flatContacts){
+        rows = flatContacts.filter(function(c){ return c && String(c.listId) === String(rawList.id); });
+      }
+      rows.forEach(function(raw){
+        if (!raw || typeof raw !== "object") return;
+        var phone = normalizePhone(raw.phoneDigits || raw.phone || "");
+        if (!phone) return;
+        var sentAt = null;
+        if (typeof raw.sentAt === "number" && raw.sentAt > 0) sentAt = Math.floor(raw.sentAt);
+        else if (typeof raw.sentAt === "string" && /^\d{4}-\d{2}-\d{2}/.test(raw.sentAt)){
+          var p = raw.sentAt.slice(0, 10).split("-");
+          sentAt = new Date(+p[0], +p[1] - 1, +p[2], 12).getTime();
+        }
+        state.contacts.push({
+          id:state.nextContactId++, listId:list.id,
+          name:typeof raw.name === "string" && raw.name.trim() ? raw.name.trim().slice(0, 80) : null,
+          phoneDisplay:phone.phoneDisplay, phoneDigits:phone.phoneDigits, dedupeKey:phone.dedupeKey,
+          position:state.contacts.filter(function(c){ return c.listId === list.id; }).length,
+          sentAt:sentAt, status:validStatus(raw.status)
+        });
+      });
+      list.rawText = toRawText(state.contacts.filter(function(c){ return c.listId === list.id; }));
+    });
+    return state;
+  }
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return emptyState();
+      return normalizeState(JSON.parse(raw));
+    } catch(e){ return emptyState(); }
+  }
+  var state = loadState();
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+
+  var ui = {
+    search:"", filter:"todos", visibleCount:PAGE_SIZE,
+    showMessage:false, editingMessage:null,
+    highlightedId:null, editor:null, goalDraft:null
+  };
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+  function setNotice(text){
+    els.noticeText.textContent = text || "";
+    els.notice.hidden = !text;
+  }
+  els.noticeClose.addEventListener("click", function(){ setNotice(""); });
+
+  /* Contatos na ordem geral (lista a lista), numerados, repetidos marcados. */
+  function orderedContacts(){
+    var listOrder = {}, titleById = {};
+    state.lists.forEach(function(l, i){ listOrder[l.id] = i; titleById[l.id] = l.title; });
+    var sorted = state.contacts.slice().sort(function(a, b){
+      var byList = (listOrder[a.listId] || 0) - (listOrder[b.listId] || 0);
+      if (byList !== 0) return byList;
+      if (a.position !== b.position) return a.position - b.position;
+      return a.id - b.id;
+    });
+    var firstByKey = {};
+    return sorted.map(function(c, i){
+      var index = i + 1;
+      var first = firstByKey[c.dedupeKey];
+      if (first === undefined) firstByKey[c.dedupeKey] = index;
+      return {
+        id:c.id, listId:c.listId, listTitle:titleById[c.listId] || "", index:index,
+        name:c.name, phoneDisplay:c.phoneDisplay, phoneDigits:c.phoneDigits,
+        isDuplicate:first !== undefined, duplicateOf:first === undefined ? null : first,
+        sent:c.sentAt !== null, sentAt:c.sentAt, status:c.status
+      };
+    });
+  }
+  function statsOf(contacts){
+    var duplicates = contacts.filter(function(c){ return c.isDuplicate; }).length;
+    var unique = contacts.length - duplicates;
+    var sent = contacts.filter(function(c){ return !c.isDuplicate && c.sent; }).length;
+    var yellow = contacts.filter(function(c){ return !c.isDuplicate && c.status === "yellow"; }).length;
+    var startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+    var sentToday = contacts.filter(function(c){
+      return !c.isDuplicate && c.sentAt !== null && c.sentAt >= startOfToday.getTime();
+    }).length;
+    return {
+      total:contacts.length, duplicates:duplicates, unique:unique, sent:sent,
+      missing:unique - sent, yellow:yellow, sentToday:sentToday,
+      progress:unique > 0 ? Math.round(sent / unique * 100) : 0
+    };
+  }
+
+  /* ---------- desenho da tela ---------- */
+  function render(){
+    var contacts = orderedContacts();
+    var stats = statsOf(contacts);
+    renderCounters(stats);
+    renderGoal(stats);
+    renderLists(contacts);
+    renderMessage();
+    renderFilters(stats);
+    renderContacts(contacts, stats);
+    renderNext(stats);
+    save();
+  }
+
+  function renderCounters(stats){
+    els.statTotal.textContent = stats.total;
+    els.statSent.textContent = stats.sent;
+    els.statMissing.textContent = stats.missing;
+    els.statDup.textContent = stats.duplicates;
+    els.statDupBox.classList.toggle("has", stats.duplicates > 0);
+    els.progressBar.style.width = stats.progress + "%";
+    els.progressWrap.setAttribute("aria-valuenow", stats.progress);
+    els.progressText.textContent = stats.unique === 0
+      ? "Nenhum contato ainda. Toque no + para criar a primeira lista."
+      : stats.sent + " de " + stats.unique + " contatos já receberam a mensagem (" + stats.progress + "%).";
+  }
+
+  function renderGoal(stats){
+    var goal = state.dailyGoal;
+    var pct = goal > 0 ? Math.min(100, Math.round(stats.sentToday / goal * 100)) : 0;
+    els.goalStatus.innerHTML = "<b>" + stats.sentToday + "</b> de " + goal + " enviados hoje" +
+      (stats.sentToday >= goal && goal > 0 ? " — meta batida!" : "");
+    if (ui.goalDraft === null) els.goalInput.value = String(goal);
+    els.goalSave.disabled = ui.goalDraft === null;
+    els.goalProgressBar.style.width = pct + "%";
+    els.goalProgressWrap.setAttribute("aria-valuenow", pct);
+  }
+
+  function renderLists(contacts){
+    els.listsBar.innerHTML = state.lists.map(function(list){
+      var mine = contacts.filter(function(c){ return c.listId === list.id; });
+      var dup = mine.filter(function(c){ return c.isDuplicate; }).length;
+      return '<button type="button" class="list-chip" data-list="' + list.id + '" aria-label="Abrir ' +
+        esc(list.title) + ", " + mine.length + (mine.length === 1 ? " contato" : " contatos") + '">' +
+        icon("users", 18) + '<span class="chip-title">' + esc(list.title) + "</span>" +
+        '<span class="badge tabular">' + mine.length + "</span>" +
+        (dup > 0 ? '<span class="badge dup tabular">' + dup + " repetido" + (dup === 1 ? "" : "s") + "</span>" : "") +
+        "</button>";
+    }).join("");
+  }
+
+  function renderMessage(){
+    els.messageHead.setAttribute("aria-expanded", ui.showMessage ? "true" : "false");
+    els.messageBody.hidden = !ui.showMessage;
+    if (!ui.showMessage) return;
+    if (ui.editingMessage === null){
+      els.messageBody.innerHTML =
+        '<p class="message-preview">' + esc(state.message) + "</p>" +
+        '<button type="button" class="btn-outline" id="editMessageBtn">' + icon("pencil", 16) + "Editar mensagem</button>";
+      $("editMessageBtn").addEventListener("click", function(){
+        ui.editingMessage = state.message;
+        renderMessage();
+        var ta = $("messageText"); if (ta) ta.focus();
+      });
+    } else {
+      els.messageBody.innerHTML =
+        '<label for="messageText">Texto que abre pronto na conversa</label>' +
+        '<textarea id="messageText" rows="5"></textarea>' +
+        '<div class="message-actions">' +
+          '<button type="button" class="btn-accent" id="saveMessageBtn">Salvar mensagem</button>' +
+          '<button type="button" class="btn-outline" id="restoreMessageBtn">Restaurar texto original</button>' +
+          '<button type="button" class="btn-ghost" id="cancelMessageBtn">Cancelar</button>' +
+        "</div>";
+      var ta = $("messageText");
+      ta.value = ui.editingMessage;
+      ta.addEventListener("input", function(){
+        ui.editingMessage = ta.value;
+        $("saveMessageBtn").disabled = !ta.value.trim();
+      });
+      $("saveMessageBtn").disabled = !ui.editingMessage.trim();
+      $("saveMessageBtn").addEventListener("click", function(){
+        state.message = ui.editingMessage.trim().slice(0, 2000);
+        ui.editingMessage = null;
+        render();
+        setNotice("Mensagem salva. Ela já abre pronta no WhatsApp de cada contato.");
+      });
+      $("restoreMessageBtn").addEventListener("click", function(){
+        ui.editingMessage = DEFAULT_MESSAGE;
+        renderMessage();
+      });
+      $("cancelMessageBtn").addEventListener("click", function(){
+        ui.editingMessage = null;
+        renderMessage();
+      });
+    }
+  }
+  els.messageHead.addEventListener("click", function(){
+    ui.showMessage = !ui.showMessage;
+    renderMessage();
+  });
+
+  function renderFilters(stats){
+    var counts = {
+      "todos":stats.total, "nao-enviados":stats.missing, "enviados":stats.sent,
+      "amarelo":stats.yellow, "repetidos":stats.duplicates
+    };
+    Array.prototype.forEach.call(els.filters.children, function(btn){
+      var value = btn.getAttribute("data-filter");
+      var active = ui.filter === value;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.querySelector("[data-count]").textContent = counts[value];
+    });
+  }
+
+  var STATUS_META = [
+    { value:"green", label:"verde" },
+    { value:"yellow", label:"amarelo" },
+    { value:"red", label:"vermelho" }
+  ];
+
+  function rowHtml(c){
+    var dup = c.isDuplicate;
+    var who = c.name || c.phoneDisplay;
+    var detail = dup
+      ? "Repetido do nº " + c.duplicateOf + " · " + c.phoneDisplay
+      : c.name ? c.phoneDisplay + " · " + c.listTitle : c.listTitle;
+    var wa;
+    if (dup){
+      wa = '<button type="button" class="wa-blocked" disabled aria-label="WhatsApp de ' + esc(who) +
+        ' bloqueado porque o contato está repetido">' + icon("ban", 15) + "Repetido</button>";
+    } else {
+      var href = "https://wa.me/" + c.phoneDigits + "?text=" + encodeURIComponent(state.message);
+      wa = '<span class="wa-wrap"><a class="wa' + (c.sent ? " sent" : "") + '" id="wa-' + c.id +
+        '" href="' + esc(href) + '" target="_blank" rel="noreferrer" data-wa="' + c.id +
+        '" aria-label="Abrir WhatsApp de ' + esc(who) + ' com a mensagem pronta">' +
+        (c.sent ? icon("check", 15, 3) + "Enviado" : icon("message", 15) + "WhatsApp") + "</a>" +
+        (c.sent ? '<button type="button" class="unmark" data-unmark="' + c.id +
+          '" aria-label="Desmarcar enviado de ' + esc(who) + '" title="Desmarcar enviado">' +
+          icon("rotate", 15) + "</button>" : "") +
+        "</span>";
+    }
+    var dots = STATUS_META.map(function(meta){
+      var selected = c.status === meta.value;
+      return '<button type="button" class="dot ' + meta.value + (selected ? " on" : "") + '"' +
+        (dup ? " disabled" : "") + ' data-dot="' + meta.value + '" data-id="' + c.id + '"' +
+        ' aria-pressed="' + selected + '" title="' + meta.label + '"' +
+        ' aria-label="Marcar ' + esc(who) + " de " + meta.label + (meta.value === "yellow" ? " piscando" : "") + '"' +
+        ' style="opacity:' + (dup ? ".3" : selected ? "1" : ".55") + '">' +
+        (selected ? '<span class="check">' + icon("check", 12, 3.5) + "</span>" : "") +
+        "</button>";
+    }).join("");
+    return '<li class="row' + (dup ? " dup" : "") + (c.id === ui.highlightedId ? " highlight" : "") +
+      '" id="contact-' + c.id + '">' +
+      '<span class="index tabular" aria-hidden="true">' + c.index + "</span>" +
+      '<div class="who"><p class="name" title="' + esc(who) + '">' + esc(who) +
+        (!dup && c.sent ? '<span class="sr-only"> (mensagem enviada)</span>' : "") + "</p>" +
+      '<p class="detail tabular" title="' + esc(detail) + '">' + esc(detail) + "</p></div>" +
+      wa +
+      '<div class="dots" role="group" aria-label="Seletor de cor de ' + esc(who) + '">' + dots + "</div>" +
+      '<button type="button" class="remove" data-remove="' + c.id + '" aria-label="Remover contato ' +
+        c.index + ", " + esc(who) + '">' + icon("trash", 16) + "</button>" +
+      "</li>";
+  }
+
+  function visibleContacts(contacts){
+    var query = ui.search.trim().toLowerCase();
+    var queryDigits = query.replace(/\D/g, "");
+    return contacts.filter(function(c){
+      if (ui.filter === "nao-enviados" && (c.isDuplicate || c.sent)) return false;
+      if (ui.filter === "enviados" && (c.isDuplicate || !c.sent)) return false;
+      if (ui.filter === "amarelo" && (c.isDuplicate || c.status !== "yellow")) return false;
+      if (ui.filter === "repetidos" && !c.isDuplicate) return false;
+      if (!query) return true;
+      if (c.name && c.name.toLowerCase().indexOf(query) >= 0) return true;
+      if (c.phoneDisplay.toLowerCase().indexOf(query) >= 0) return true;
+      return queryDigits.length > 0 && c.phoneDigits.indexOf(queryDigits) >= 0;
+    });
+  }
+
+  function renderContacts(contacts, stats){
+    var visible = visibleContacts(contacts);
+    var page = visible.slice(0, ui.visibleCount);
+    els.contactsTotal.textContent = "(" + visible.length +
+      (visible.length !== contacts.length ? " de " + contacts.length : "") + ")";
+    els.legend.hidden = contacts.length === 0;
+    els.contactsNote.hidden = contacts.length === 0;
+
+    if (contacts.length === 0){
+      els.contactsArea.innerHTML =
+        '<div class="empty-card">' + icon("users", 36) +
+        '<p class="empty-title">Nenhum contato ainda</p>' +
+        '<p class="empty-desc">Toque no botão <strong>+ Nova lista</strong> aqui em cima e cole os números. ' +
+        "Eles aparecem aqui em ordem, do 1 em diante, e os repetidos ficam em vermelho.</p></div>";
+      return;
+    }
+    if (visible.length === 0){
+      els.contactsArea.innerHTML = '<p class="empty-filter">Nenhum contato nesse filtro' +
+        (ui.search.trim() ? " para “" + esc(ui.search.trim()) + "”" : "") + ".</p>";
+      return;
+    }
+    var html = '<ul class="rows">' + page.map(rowHtml).join("") + "</ul>";
+    if (visible.length > page.length){
+      html += '<div class="more"><p class="tabular">Mostrando ' + page.length + " de " + visible.length + " contatos</p>" +
+        '<div class="more-btns">' +
+        '<button type="button" class="btn-accent" id="moreBtn">Mostrar mais ' + PAGE_SIZE + "</button>" +
+        '<button type="button" class="btn-outline" id="allBtn">Mostrar todos</button>' +
+        "</div></div>";
+    }
+    els.contactsArea.innerHTML = html;
+    var more = $("moreBtn"), all = $("allBtn");
+    if (more) more.addEventListener("click", function(){ ui.visibleCount += PAGE_SIZE; render(); });
+    if (all) all.addEventListener("click", function(){ ui.visibleCount = visible.length; render(); });
+  }
+
+  function renderNext(stats){
+    els.nextWrap.hidden = stats.unique === 0;
+    if (stats.unique === 0) return;
+    if (stats.missing > 0){
+      els.nextBtn.className = "next-btn";
+      els.nextBtn.disabled = false;
+      els.nextBtn.setAttribute("aria-label",
+        "Ir para o próximo contato que ainda não recebeu a mensagem, faltam " + stats.missing);
+      els.nextBtn.innerHTML = icon("arrowDown", 20, 2.5) + "Próximo não enviado" +
+        '<span class="left-badge tabular">faltam ' + stats.missing + "</span>";
+    } else {
+      els.nextBtn.className = "next-btn done";
+      els.nextBtn.disabled = true;
+      els.nextBtn.setAttribute("aria-label", "Todos os contatos já receberam a mensagem");
+      els.nextBtn.innerHTML = icon("check", 20, 3) + "Todos já receberam a mensagem";
+    }
+  }
+
+  /* Próximo não enviado: rola até ele, destaca e deixa o WhatsApp pronto. */
+  els.nextBtn.addEventListener("click", function(){
+    var contacts = orderedContacts();
+    var unsent = contacts.filter(function(c){ return !c.isDuplicate && !c.sent; });
+    if (!unsent.length){ setNotice("Todos os contatos já receberam a mensagem."); return; }
+    var target = unsent[0];
+    if (ui.highlightedId !== null){
+      var currentPos = -1;
+      contacts.forEach(function(c, i){ if (c.id === ui.highlightedId) currentPos = i; });
+      var after = unsent.filter(function(c){ return contacts.indexOf(c) > currentPos; });
+      if (after.length) target = after[0];
+    }
+    ui.search = ""; els.searchInput.value = "";
+    ui.filter = "todos";
+    var pos = contacts.indexOf(target);
+    ui.visibleCount = Math.max(ui.visibleCount, pos + 1, PAGE_SIZE);
+    ui.highlightedId = target.id;
+    render();
+    setTimeout(function(){
+      var row = $("contact-" + target.id);
+      if (row) row.scrollIntoView({ behavior:"smooth", block:"center" });
+      setTimeout(function(){
+        var wa = $("wa-" + target.id);
+        if (wa) wa.focus({ preventScroll:true });
+      }, 350);
+    }, 60);
+  });
+
+  /* ---------- meta do dia ---------- */
+  els.goalInput.addEventListener("input", function(){
+    ui.goalDraft = els.goalInput.value;
+    els.goalSave.disabled = false;
+  });
+  els.goalSave.addEventListener("click", function(){
+    var value = Number(ui.goalDraft != null ? ui.goalDraft : state.dailyGoal);
+    if (!Number.isInteger(value) || value < 1 || value > 1000){
+      els.goalError.textContent = "Coloque um número de 1 a 1000.";
+      els.goalError.hidden = false;
+      return;
+    }
+    els.goalError.hidden = true;
+    state.dailyGoal = value;
+    ui.goalDraft = null;
+    render();
+    setNotice("Meta do dia salva: " + value + " mensagens por dia.");
+  });
+
+  /* ---------- listas: criar, abrir, salvar, excluir ---------- */
+  function findList(id){
+    return state.lists.filter(function(l){ return l.id === id; })[0] || null;
+  }
+  function openEditor(editor){
+    ui.editor = editor;
+    els.editorHeading.textContent = editor.isNew ? "Nova lista de contatos" : editor.title;
+    els.editorTitle.value = editor.title;
+    els.editorText.value = editor.rawText;
+    els.editorError.hidden = true;
+    els.editorDelete.style.display = editor.isNew ? "none" : "";
+    els.editorBack.hidden = false;
+    updateLineCount();
+    setTimeout(function(){ els.editorText.focus(); }, 60);
+  }
+  function updateLineCount(){
+    var count = els.editorText.value.split(/\r?\n/)
+      .filter(function(line){ return line.replace(/\D/g, "").length >= 8; }).length;
+    els.editorLineCount.textContent = count + (count === 1 ? " linha com número" : " linhas com número");
+  }
+  els.editorText.addEventListener("input", updateLineCount);
+  els.editorTitle.addEventListener("input", function(){
+    if (ui.editor && !ui.editor.isNew) els.editorHeading.textContent = els.editorTitle.value;
+  });
+
+  els.newListBtn.addEventListener("click", function(){
+    var titles = {};
+    state.lists.forEach(function(l){ titles[l.title] = true; });
+    var n = state.lists.length + 1;
+    while (titles["Lista " + n]) n += 1;
+    var list = { id:state.nextListId++, title:"Lista " + n, rawText:"" };
+    state.lists.push(list);
+    render();
+    openEditor({ id:list.id, title:list.title, rawText:"", isNew:true });
+  });
+  els.listsBar.addEventListener("click", function(e){
+    var chip = e.target.closest("[data-list]");
+    if (!chip) return;
+    var list = findList(Number(chip.getAttribute("data-list")));
+    if (list) openEditor({ id:list.id, title:list.title, rawText:list.rawText, isNew:false });
+  });
+
+  function discardList(id){
+    state.lists = state.lists.filter(function(l){ return l.id !== id; });
+    state.contacts = state.contacts.filter(function(c){ return c.listId !== id; });
+  }
+  function closeEditor(){
+    if (!ui.editor) return;
+    var editor = ui.editor;
+    if (editor.isNew && els.editorText.value.trim() === ""){
+      discardList(editor.id);
+      ui.editor = null;
+      els.editorBack.hidden = true;
+      render();
+      return;
+    }
+    if (editor.isNew){
+      askConfirm("Descartar esta lista?",
+        "Você colou contatos mas ainda não salvou. Se fechar agora, eles se perdem.",
+        "Descartar", function(){
+          discardList(editor.id);
+          ui.editor = null;
+          els.editorBack.hidden = true;
+          render();
+        });
+      return;
+    }
+    ui.editor = null;
+    els.editorBack.hidden = true;
+  }
+  els.editorClose.addEventListener("click", closeEditor);
+  els.editorCancel.addEventListener("click", closeEditor);
+  els.editorBack.addEventListener("click", function(e){
+    if (e.target === els.editorBack) closeEditor();
+  });
+
+  els.editorSave.addEventListener("click", function(){
+    if (!ui.editor) return;
+    var title = els.editorTitle.value.trim();
+    if (!title){
+      els.editorError.textContent = "Dê um nome para a lista antes de salvar.";
+      els.editorError.hidden = false;
+      return;
+    }
+    els.editorError.hidden = true;
+    var list = findList(ui.editor.id);
+    if (!list) return;
+    var parsed = parseContacts(els.editorText.value);
+    /* preserva "enviado" e o seletor de quem continua na lista */
+    var queues = {};
+    state.contacts.filter(function(c){ return c.listId === list.id; })
+      .sort(function(a, b){ return a.position - b.position || a.id - b.id; })
+      .forEach(function(c){
+        if (!queues[c.dedupeKey]) queues[c.dedupeKey] = [];
+        queues[c.dedupeKey].push({ sentAt:c.sentAt, status:c.status });
+      });
+    state.contacts = state.contacts.filter(function(c){ return c.listId !== list.id; });
+    parsed.contacts.forEach(function(p, i){
+      var kept = queues[p.dedupeKey] && queues[p.dedupeKey].length ? queues[p.dedupeKey].shift() : null;
+      state.contacts.push({
+        id:state.nextContactId++, listId:list.id, name:p.name,
+        phoneDisplay:p.phoneDisplay, phoneDigits:p.phoneDigits, dedupeKey:p.dedupeKey,
+        position:i, sentAt:kept ? kept.sentAt : null, status:kept ? kept.status : null
+      });
+    });
+    list.title = title.slice(0, 60);
+    list.rawText = toRawText(parsed.contacts);
+    ui.editor = null;
+    els.editorBack.hidden = true;
+    render();
+    var duplicateCount = orderedContacts().filter(function(c){
+      return c.listId === list.id && c.isDuplicate;
+    }).length;
+    var parts = [list.title + " salva com " + parsed.contacts.length +
+      (parsed.contacts.length === 1 ? " contato." : " contatos.")];
+    if (duplicateCount > 0){
+      parts.push(duplicateCount + (duplicateCount === 1
+        ? " repetido ficou em vermelho e bloqueado."
+        : " repetidos ficaram em vermelho e bloqueados."));
+    }
+    if (parsed.ignored > 0){
+      parts.push(parsed.ignored + (parsed.ignored === 1
+        ? " linha sem número válido foi ignorada."
+        : " linhas sem número válido foram ignoradas."));
+    }
+    setNotice(parts.join(" "));
+  });
+
+  els.editorDelete.addEventListener("click", function(){
+    if (!ui.editor || ui.editor.isNew) return;
+    var list = findList(ui.editor.id);
+    if (!list) return;
+    askConfirm("Excluir a " + list.title + "?",
+      "Todos os contatos dessa lista somem da tela principal. As outras listas continuam.",
+      "Sim, excluir lista", function(){
+        discardList(list.id);
+        ui.editor = null;
+        els.editorBack.hidden = true;
+        render();
+        setNotice("Lista excluída.");
+      });
+  });
+
+  /* ---------- busca e filtros ---------- */
+  els.searchInput.addEventListener("input", function(){
+    ui.search = els.searchInput.value;
+    ui.visibleCount = PAGE_SIZE;
+    render();
+  });
+  els.filters.addEventListener("click", function(e){
+    var chip = e.target.closest("[data-filter]");
+    if (!chip) return;
+    ui.filter = chip.getAttribute("data-filter");
+    ui.visibleCount = PAGE_SIZE;
+    render();
+  });
+
+  /* ---------- ações em cada contato ---------- */
+  function findContact(id){
+    return state.contacts.filter(function(c){ return c.id === id; })[0] || null;
+  }
+  els.contactsArea.addEventListener("click", function(e){
+    var wa = e.target.closest("[data-wa]");
+    var unmark = e.target.closest("[data-unmark]");
+    var dot = e.target.closest("[data-dot]");
+    var remove = e.target.closest("[data-remove]");
+    if (wa){
+      var c = findContact(Number(wa.getAttribute("data-wa")));
+      if (c && c.sentAt === null){ c.sentAt = Date.now(); render(); }
+      return;
+    }
+    if (unmark){
+      var c2 = findContact(Number(unmark.getAttribute("data-unmark")));
+      if (c2){ c2.sentAt = null; render(); }
+      return;
+    }
+    if (dot && !dot.disabled){
+      var c3 = findContact(Number(dot.getAttribute("data-id")));
+      if (!c3) return;
+      var color = dot.getAttribute("data-dot");
+      c3.status = c3.status === color ? null : color;
+      render();
+      return;
+    }
+    if (remove){
+      var id = Number(remove.getAttribute("data-remove"));
+      var ordered = orderedContacts().filter(function(c){ return c.id === id; })[0];
+      var contact = findContact(id);
+      if (!contact || !ordered) return;
+      askConfirm("Remover este contato?",
+        (contact.name ? contact.name + " — " : "") + contact.phoneDisplay +
+          " sai da " + ordered.listTitle + ". Os outros contatos continuam como estão.",
+        "Sim, remover", function(){
+          state.contacts = state.contacts.filter(function(c){ return c.id !== id; });
+          var list = findList(contact.listId);
+          if (list){
+            list.rawText = toRawText(state.contacts
+              .filter(function(c){ return c.listId === list.id; })
+              .sort(function(a, b){ return a.position - b.position || a.id - b.id; }));
+          }
+          render();
+          setNotice("Contato removido.");
+        });
+    }
+  });
+
+  /* ---------- confirmação ---------- */
+  var confirmCallback = null;
+  function askConfirm(title, body, okLabel, onConfirm){
+    els.confirmTitle.textContent = title;
+    els.confirmBody.textContent = body;
+    els.confirmOk.textContent = okLabel;
+    confirmCallback = onConfirm;
+    els.confirmBack.hidden = false;
+    els.confirmCancel.focus();
+  }
+  function closeConfirm(){
+    els.confirmBack.hidden = true;
+    confirmCallback = null;
+  }
+  els.confirmCancel.addEventListener("click", closeConfirm);
+  els.confirmBack.addEventListener("click", function(e){
+    if (e.target === els.confirmBack) closeConfirm();
+  });
+  els.confirmOk.addEventListener("click", function(){
+    var cb = confirmCallback;
+    closeConfirm();
+    if (cb) cb();
+  });
+
+  /* ---------- backup: exportar e importar ---------- */
+  els.exportBtn.addEventListener("click", function(){
+    var contacts = orderedContacts();
+    var backup = {
+      app:"contatos-whatsapp",
+      version:1,
+      exportedAt:new Date().toISOString(),
+      message:state.message,
+      dailyGoal:state.dailyGoal,
+      videoLink:"",
+      lists:state.lists.map(function(list){
+        return {
+          title:list.title,
+          contacts:contacts.filter(function(c){ return c.listId === list.id; }).map(function(c){
+            return { name:c.name, phoneDigits:c.phoneDigits, sentAt:c.sentAt, status:c.status };
+          })
+        };
+      })
+    };
+    var blob = new Blob([JSON.stringify(backup, null, 2)], { type:"application/json" });
+    var url = URL.createObjectURL(blob);
+    var today = new Date();
+    var stamp = today.getFullYear() + "-" +
+      String(today.getMonth() + 1).padStart(2, "0") + "-" +
+      String(today.getDate()).padStart(2, "0");
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "contatos-whatsapp-backup-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setNotice("Backup exportado. Guarde esse arquivo: com ele você restaura listas, enviados e seletores se trocar de celular.");
+  });
+
+  els.importBtn.addEventListener("click", function(){ els.importFile.click(); });
+  els.importFile.addEventListener("change", function(){
+    var file = els.importFile.files && els.importFile.files[0];
+    els.importFile.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var raw;
+      try { raw = JSON.parse(String(reader.result)); }
+      catch(e){ raw = null; }
+      if (!raw || typeof raw !== "object" || !Array.isArray(raw.lists)){
+        setNotice("Esse arquivo não é um backup válido deste sistema. Escolha o arquivo exportado aqui em Exportar backup.");
+        return;
+      }
+      /* conta os contatos do arquivo, no formato do sistema de cima
+         (listas com contatos dentro) ou no formato antigo deste código */
+      var contactTotal = 0;
+      if (Array.isArray(raw.contacts)) contactTotal = raw.contacts.length;
+      else raw.lists.forEach(function(l){
+        if (l && Array.isArray(l.contacts)) contactTotal += l.contacts.length;
+      });
+      askConfirm("Restaurar este backup?",
+        "O arquivo tem " + raw.lists.length + (raw.lists.length === 1 ? " lista" : " listas") +
+          " e " + contactTotal + (contactTotal === 1 ? " contato" : " contatos") +
+          ". Restaurar substitui tudo que está aqui agora, incluindo quem já recebeu mensagem.",
+        "Sim, restaurar", function(){
+          var before = contactTotal;
+          state = normalizeState(raw);
+          /* se o backup de cima tinha link salvo, ele entra no fim da
+             mensagem editável, para nada se perder */
+          var link = typeof raw.videoLink === "string" ? raw.videoLink.trim()
+            : typeof raw.link === "string" ? raw.link.trim() : "";
+          if (/^https?:\/\/\S+$/.test(link) && state.message.indexOf(link) < 0){
+            state.message = (state.message + "\n\n" + link).slice(0, 2000);
+          }
+          ui.highlightedId = null;
+          ui.search = ""; els.searchInput.value = "";
+          ui.filter = "todos";
+          ui.visibleCount = PAGE_SIZE;
+          ui.goalDraft = null;
+          ui.editingMessage = null;
+          ui.editor = null;
+          els.editorBack.hidden = true;
+          render();
+          var ignored = before - state.contacts.length;
+          setNotice("Backup restaurado: " + state.lists.length +
+            (state.lists.length === 1 ? " lista" : " listas") + " e " + state.contacts.length +
+            (state.contacts.length === 1 ? " contato" : " contatos") +
+            ", com enviados e seletores como estavam." +
+            (ignored > 0 ? " " + ignored + (ignored === 1
+              ? " número inválido foi ignorado."
+              : " números inválidos foram ignorados.") : ""));
+        });
+    };
+    reader.readAsText(file);
+  });
+
+  /* "enviados hoje" zera sozinho na virada da data */
+  setInterval(function(){ render(); }, 60000);
+
+  render();
+})();
+</script>
+</body>
+</html>
